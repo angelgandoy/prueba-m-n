@@ -435,59 +435,110 @@ return $this->cache->get($cacheKey, function() {
 });
 ```
 
-## 7. Mejoras Futuras
+## 7. Posibles Evoluciones
 
-### Corto Plazo (1-2 sprints)
-1. **Events**: Implementar DomainEvents para desacoplar operaciones
+La arquitectura actual permite las siguientes evoluciones sin modificar el núcleo:
+
+### Evolución de Infraestructura
+
+**Domain Events**
 ```php
 class ProductCreated implements DomainEvent
 {
     public function __construct(public readonly ProductId $productId) {}
 }
 ```
+- Desacoplamiento de operaciones secundarias
+- Base para Event Sourcing
+- Integración con message brokers
 
-2. **Validation**: Usar Symfony Validator en lugar de validación manual
+**Symfony Validator**
 ```php
 #[Assert\NotBlank]
 #[Assert\Length(min: 3, max: 255)]
 private string $name;
 ```
+- Validaciones declarativas
+- Reutilización de validaciones
+- Mensajes de error estandarizados
 
-3. **Serialization**: Usar Symfony Serializer para normalización
+**Symfony Serializer**
 ```php
 $this->serializer->serialize($product, 'json');
 ```
+- Normalización automática de objetos
+- Soporte para múltiples formatos (JSON, XML, CSV)
+- Personalización de serialización
 
-### Medio Plazo (3-6 meses)
-1. **CQRS**: Separar completamente read/write
-2. **Event Sourcing**: Auditoría completa de cambios
-3. **Elasticsearch**: Para búsquedas avanzadas
-4. **API Platform**: Generar API REST automáticamente
+### Evolución de Arquitectura
 
-### Largo Plazo (1+ año)
-1. **Microservicios**: Si el dominio crece mucho
-2. **GraphQL**: Para clientes con necesidades específicas
-3. **Machine Learning**: Recomendaciones de productos
+**CQRS Completo**
+- Separación física de modelos de lectura y escritura
+- Optimización independiente de queries y commands
+- Escalado horizontal específico por tipo de operación
 
-## 8. Lecciones Aprendidas
+**Event Sourcing**
+- Auditoría completa e inmutable de cambios
+- Posibilidad de reconstruir estado histórico
+- Base para proyecciones y analytics
 
-### ✅ Lo que funcionó bien
+**Búsqueda Avanzada**
+- Integración con Elasticsearch para búsquedas complejas
+- Autocompletado y sugerencias
+- Búsqueda full-text multiidioma
 
-1. **Value Objects**: Validación centralizada y clara
-2. **Repository Pattern**: Fácil crear tests con InMemory
-3. **Use Cases**: Lógica de aplicación bien organizada
-4. **Docker**: Setup rápido y consistente
+### Evolución de Funcionalidades
 
-### ⚠️ Trade-offs Aceptados
+**API Platform**
+- Generación automática de API REST
+- Documentación OpenAPI automática
+- GraphQL endpoint integrado
 
-1. **Más archivos**: Hexagonal genera más archivos que MVC
-   - Trade-off: Mejor organización a cambio de más navegación
+## 8. Análisis de Decisiones
 
-2. **Learning curve**: Más complejo para juniors
-   - Trade-off: Mejor mantenibilidad a largo plazo
+### Aspectos Exitosos
 
-3. **Boilerplate**: Más código para operaciones simples
-   - Trade-off: Flexibilidad y testabilidad
+**1. Value Objects como Estrategia de Validación**
+- Centralización de reglas de negocio
+- Fail-fast approach que previene estados inválidos
+- Código autodocumentado y type-safe
+
+**2. Repository Pattern para Abstracción de Persistencia**
+- Facilita testing con implementaciones in-memory
+- Permite cambio de tecnología de persistencia sin impacto en dominio
+- Queries centralizadas y reutilizables
+
+**3. Use Cases como Orquestadores**
+- Separación clara entre lógica de aplicación y lógica de dominio
+- Fácil comprensión del flujo de negocio
+- Puntos de entrada bien definidos para la API
+
+**4. Docker para Gestión de Entorno**
+- Setup rápido y reproducible
+- Consistencia entre entornos de desarrollo
+- Aislamiento de dependencias
+
+### Trade-offs Asumidos
+
+**1. Complejidad Estructural**
+- **Decisión**: Mayor número de archivos y capas
+- **Beneficio**: Organización clara y mantenibilidad a largo plazo
+- **Costo**: Navegación más compleja para desarrolladores nuevos
+
+**2. Verbosidad del Código**
+- **Decisión**: Código más explícito y verbose
+- **Beneficio**: Intención clara y autodocumentación
+- **Costo**: Más líneas de código para operaciones simples
+
+**3. Curva de Aprendizaje**
+- **Decisión**: Arquitectura avanzada (Hexagonal + DDD)
+- **Beneficio**: Código escalable y testeable
+- **Costo**: Requiere conocimiento de patrones arquitectónicos
+
+**4. Inversión Inicial en Setup**
+- **Decisión**: Configuración elaborada de Docker y estructura
+- **Beneficio**: Amortizado en tiempo de desarrollo y debugging
+- **Costo**: Tiempo inicial de configuración más alto
 
 ### 📚 Referencias
 
@@ -499,6 +550,7 @@ $this->serializer->serialize($product, 'json');
 
 ---
 
-**Autor**: Miguel
+**Proyecto**: E-Commerce API
+**Framework**: Symfony 6.4 LTS
+**Versión**: 1.0
 **Fecha**: Noviembre 2024
-**Proyecto**: Prueba Técnica E-Commerce API

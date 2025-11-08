@@ -1,6 +1,6 @@
-# E-Commerce API - Prueba Técnica Backend Symfony
+# E-Commerce API
 
-API REST para e-commerce desarrollada con **Symfony 6.4** implementando **Arquitectura Hexagonal** y principios de **Clean Code** y **DDD** (Domain-Driven Design).
+API REST para e-commerce desarrollada con **Symfony 6.4 LTS** implementando **Arquitectura Hexagonal** y principios de **Domain-Driven Design (DDD)**.
 
 ## 📋 Tabla de Contenidos
 
@@ -15,24 +15,24 @@ API REST para e-commerce desarrollada con **Symfony 6.4** implementando **Arquit
 - [Decisiones de Diseño](#-decisiones-de-diseño)
 - [Seguridad](#-seguridad)
 
-## ✨ Características
+## ✨ Características Principales
 
-- ✅ API REST para gestión de productos
-- ✅ Arquitectura Hexagonal (Ports & Adapters)
-- ✅ Domain-Driven Design (DDD)
-- ✅ Autenticación mediante Bearer Token
-- ✅ Cálculo automático de IVA (4%, 10%, 21%)
-- ✅ Filtrado por nombre de producto
-- ✅ Paginación de resultados
-- ✅ Validación robusta con Value Objects
-- ✅ Testing (Unit, Integration, Functional)
-- ✅ Docker para desarrollo
+- ✅ **API REST** para gestión de productos con endpoints documentados
+- ✅ **Arquitectura Hexagonal** (Ports & Adapters) para máxima flexibilidad
+- ✅ **Domain-Driven Design** con Value Objects y Aggregates
+- ✅ **Autenticación stateless** mediante Bearer Token (RFC 6750)
+- ✅ **Cálculo automático de IVA** según normativa española (4%, 10%, 21%)
+- ✅ **Filtrado y búsqueda** por nombre de producto
+- ✅ **Paginación configurable** de resultados
+- ✅ **Validación robusta** con Value Objects inmutables
+- ✅ **Testing completo** (Unit, Integration, Functional)
+- ✅ **Entorno Dockerizado** para desarrollo reproducible
 
 ## 🏗️ Arquitectura
 
-### Arquitectura Hexagonal
+### Arquitectura Hexagonal (Ports & Adapters)
 
-El proyecto implementa una **Arquitectura Hexagonal** (también conocida como Ports & Adapters) que separa claramente las capas:
+El proyecto implementa **Arquitectura Hexagonal**, un patrón que separa la lógica de negocio de los detalles técnicos mediante capas concéntricas con dependencias unidireccionales hacia el dominio:
 
 ```
 src/
@@ -60,41 +60,44 @@ src/
 ### Capas
 
 #### 1. **Domain (Dominio)**
-- **Responsabilidad**: Contiene la lógica de negocio pura
-- **Independencia**: No depende de frameworks ni infraestructura
-- **Componentes**:
-  - `Product`: Agregado raíz con lógica de cálculo de IVA
+- **Responsabilidad**: Lógica de negocio pura, independiente de frameworks
+- **Independencia**: Sin dependencias a infraestructura o aplicación
+- **Componentes clave**:
+  - `Product`: Aggregate root con cálculo de IVA
   - Value Objects: `ProductId`, `ProductName`, `Price`, `VatRate`
-  - Interfaces de repositorio (Ports)
+  - Interfaces de repositorio (Ports para inyección de dependencias)
 
 #### 2. **Application (Aplicación)**
-- **Responsabilidad**: Orquesta los casos de uso
-- **Componentes**:
-  - `CreateProductUseCase`: Coordina la creación de productos
-  - `ListProductsUseCase`: Coordina el listado con filtros
-  - DTOs (Commands y Queries)
+- **Responsabilidad**: Orquestación de casos de uso
+- **Componentes clave**:
+  - `CreateProductUseCase`: Coordinador de creación de productos
+  - `ListProductsUseCase`: Coordinador de listado con filtros
+  - DTOs: Commands, Queries y Responses
 
 #### 3. **Infrastructure (Infraestructura)**
-- **Responsabilidad**: Implementaciones técnicas y frameworks
-- **Componentes**:
+- **Responsabilidad**: Implementaciones técnicas y adaptadores
+- **Componentes clave**:
   - Controladores REST (Symfony)
-  - Repositorios con Doctrine ORM
-  - Sistema de seguridad
+  - Repositorios Doctrine (implementación de ports)
+  - Sistema de seguridad y autenticación
 
 ### Patrones de Diseño Utilizados
 
-1. **Repository Pattern**: Abstracción de la persistencia
-2. **Value Object Pattern**: Encapsulación de valores con validación
-3. **Command Pattern**: Encapsulación de comandos (CreateProductCommand)
-4. **Query Pattern**: Encapsulación de consultas (ListProductsQuery)
-5. **Dependency Injection**: Inversión de dependencias (IoC)
-6. **Factory Pattern**: Generación de IDs únicos
-7. **DTO Pattern**: Transferencia de datos entre capas
+1. **Repository Pattern**: Abstracción completa de la capa de persistencia
+2. **Value Object Pattern**: Encapsulación con validación inmutable
+3. **Command Pattern**: Encapsulación de operaciones de escritura
+4. **Query Pattern**: Encapsulación de operaciones de lectura (CQRS light)
+5. **Dependency Injection**: Inversión de control mediante contenedor
+6. **Factory Pattern**: Generación de identificadores únicos (UUID v4)
+7. **DTO Pattern**: Transferencia de datos desacoplada entre capas
+8. **Aggregate Pattern**: Product como raíz de consistencia transaccional
 
-## 📦 Requisitos
+## 📦 Requisitos del Sistema
 
-- Docker 20.x o superior
-- Docker Compose 2.x o superior
+- **Docker**: 20.x o superior
+- **Docker Compose**: 2.x o superior
+
+No se requieren instalaciones locales de PHP, MySQL ni Composer. Todo se ejecuta en contenedores.
 
 ## 🚀 Instalación
 

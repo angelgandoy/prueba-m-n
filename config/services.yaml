@@ -1,0 +1,38 @@
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/*/Domain/Model/'
+            - '../src/Kernel.php'
+
+    # Product Context Services
+    App\Product\Domain\Repository\ProductRepositoryInterface:
+        class: App\Product\Infrastructure\Persistence\Doctrine\Repository\DoctrineProductRepository
+
+    App\Product\Application\UseCase\CreateProduct\CreateProductUseCase:
+        arguments:
+            $productRepository: '@App\Product\Domain\Repository\ProductRepositoryInterface'
+
+    App\Product\Application\UseCase\ListProducts\ListProductsUseCase:
+        arguments:
+            $productRepository: '@App\Product\Domain\Repository\ProductRepositoryInterface'
+
+    # Controllers
+    App\Product\Infrastructure\Controller\:
+        resource: '../src/Product/Infrastructure/Controller'
+        tags: ['controller.service_arguments']
+
+    # Security
+    App\Shared\Infrastructure\Security\ApiTokenAuthenticator:
+        arguments:
+            $adminToken: '%env(ADMIN_TOKEN)%'
+
+    App\Shared\Infrastructure\Security\UserProvider: ~

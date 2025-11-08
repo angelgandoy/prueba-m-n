@@ -1,0 +1,8 @@
+routing:
+    utf8: true
+
+    # Configuración para cargar rutas con atributos desde los controladores
+    controllers:
+        resource:
+            path: ../../src/Product/Infrastructure/Controller/
+            type: attribute

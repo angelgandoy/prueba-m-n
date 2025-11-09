@@ -307,11 +307,13 @@ docker-compose up -d
 # 2. Instalar dependencias de Composer
 docker-compose exec php composer install
 
-# 3. Crear base de datos
-docker-compose exec php bin/console doctrine:database:create
-
-# 4. Ejecutar migraciones
+# 3. Ejecutar migraciones
+# Nota: La base de datos se crea automáticamente por Docker
 docker-compose exec php bin/console doctrine:migrations:migrate -n
+
+# 4. Configurar entorno de testing
+bash setup_test.sh  # Linux/Mac
+setup_test.bat       # Windows
 
 # 5. (Opcional) Cargar datos de muestra
 bash load_sample_data.sh  # Linux/Mac
@@ -328,6 +330,12 @@ La API estará disponible en: `http://localhost:8080`
 Verificar funcionamiento:
 ```bash
 curl http://localhost:8080/api/products
+```
+
+**Verificar tests:**
+```bash
+docker-compose exec php bin/phpunit
+# Resultado esperado: OK (25 tests, 55 assertions)
 ```
 
 Respuesta esperada: `{"products":[],"pagination":{...}}`

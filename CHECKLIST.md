@@ -174,13 +174,16 @@ cd prueba_tecnica_ecommerce
 # 2. Verificar funcionamiento del setup
 docker-compose up -d
 docker-compose exec php composer install
-docker-compose exec php bin/console doctrine:database:create
 docker-compose exec php bin/console doctrine:migrations:migrate -n
 
-# 3. Verificar respuesta de la API
+# 3. Configurar entorno de testing (IMPORTANTE)
+bash setup_test.sh      # Linux/macOS
+setup_test.bat          # Windows
+
+# 4. Verificar respuesta de la API
 curl http://localhost:8080/api/products
 
-# 4. Verificar suite de tests
+# 5. Verificar suite de tests
 docker-compose exec php bin/phpunit
 ```
 
@@ -316,8 +319,7 @@ Características Implementadas:
 Instrucciones de Instalación:
 1. docker-compose up -d
 2. docker-compose exec php composer install
-3. docker-compose exec php bin/console doctrine:database:create
-4. docker-compose exec php bin/console doctrine:migrations:migrate -n
+3. docker-compose exec php bin/console doctrine:migrations:migrate -n
 
 Acceso a la API: http://localhost:8080
 

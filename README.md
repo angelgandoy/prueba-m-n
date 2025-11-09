@@ -131,30 +131,59 @@ docker-compose up -d
 docker-compose exec php composer install
 ```
 
-### 5. Crear la base de datos y ejecutar migraciones
+### 5. Ejecutar migraciones
+
+**Nota**: La base de datos `ecommerce_db` se crea automáticamente al levantar Docker (ver `docker-compose.yml`).
 
 ```bash
-docker-compose exec php bin/console doctrine:database:create
 docker-compose exec php bin/console doctrine:migrations:migrate -n
 ```
 
-### 6. Verificar la instalación
+### 6. Configurar entorno de testing (importante para ejecutar tests)
+
+```bash
+# Windows
+setup_test.bat
+
+# Linux/macOS
+bash setup_test.sh
+```
+
+Este script:
+- Crea la base de datos `ecommerce_db_test`
+- Configura permisos para el usuario de test
+- Ejecuta las migraciones en el entorno de test
+
+### 7. Verificar la instalación
 
 La API estará disponible en: `http://localhost:8080`
 
+**Verificar con tests:**
+```bash
+docker-compose exec php bin/phpunit
+```
+
 ## 🎯 Uso
 
-### Crear migración inicial
+### Comandos Útiles
+
+#### Crear nueva migración
 
 ```bash
 docker-compose exec php bin/console doctrine:migrations:diff
 docker-compose exec php bin/console doctrine:migrations:migrate
 ```
 
-### Acceder a la base de datos
+#### Acceder a la base de datos
 
 ```bash
 docker-compose exec mysql mysql -u ecommerce_user -pecommerce_password ecommerce_db
+```
+
+#### Limpiar cache
+
+```bash
+docker-compose exec php bin/console cache:clear
 ```
 
 ## 📡 API Endpoints
@@ -270,10 +299,38 @@ tests/
 └── Functional/            # Tests funcionales (E2E)
 ```
 
+### Requisito previo para ejecutar tests
+
+**IMPORTANTE**: Antes de ejecutar los tests por primera vez, debes configurar la base de datos de test:
+
+```bash
+# Windows
+setup_test.bat
+
+# Linux/macOS
+bash setup_test.sh
+```
+
+O manualmente:
+```bash
+# Crear BD de test
+docker-compose exec mysql mysql -u root -proot_password -e "CREATE DATABASE IF NOT EXISTS ecommerce_db_test;"
+docker-compose exec mysql mysql -u root -proot_password -e "GRANT ALL PRIVILEGES ON ecommerce_db_test.* TO 'ecommerce_user'@'%';"
+docker-compose exec mysql mysql -u root -proot_password -e "FLUSH PRIVILEGES;"
+
+# Ejecutar migraciones en entorno de test
+docker-compose exec php bin/console doctrine:migrations:migrate --env=test -n
+```
+
 ### Ejecutar todos los tests
 
 ```bash
 docker-compose exec php bin/phpunit
+```
+
+**Resultado esperado:**
+```
+OK (25 tests, 55 assertions)
 ```
 
 ### Ejecutar tests por tipo

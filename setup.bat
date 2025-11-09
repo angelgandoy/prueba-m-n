@@ -37,7 +37,8 @@ echo Instalando dependencias de Composer...
 docker-compose exec -T php composer install --no-interaction
 
 echo.
-echo Creando base de datos...
+echo Verificando base de datos...
+echo (Docker ya crea la BD automaticamente al levantar)
 docker-compose exec -T php bin/console doctrine:database:create --if-not-exists
 
 echo.
@@ -47,6 +48,13 @@ docker-compose exec -T php bin/console doctrine:migrations:migrate --no-interact
 echo.
 echo Limpiando cache...
 docker-compose exec -T php bin/console cache:clear
+
+echo.
+echo Configurando entorno de testing...
+docker-compose exec mysql mysql -u root -proot_password -e "CREATE DATABASE IF NOT EXISTS ecommerce_db_test;" 2>nul
+docker-compose exec mysql mysql -u root -proot_password -e "GRANT ALL PRIVILEGES ON ecommerce_db_test.* TO 'ecommerce_user'@'%%';" 2>nul
+docker-compose exec mysql mysql -u root -proot_password -e "FLUSH PRIVILEGES;" 2>nul
+docker-compose exec -T php bin/console doctrine:migrations:migrate --env=test --no-interaction
 
 echo.
 echo ========================================================
